@@ -1,0 +1,19 @@
+# Результаты сборки и симуляции Icarus
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+
+# Named pipes, через которые пульт разговаривает с vvp
+*.fifo
+
+# Логи и временные файлы отладки
+*.log
+*.tmp
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.uv-cache/
