@@ -5,28 +5,26 @@
 //
 //   interface bcd_if;
 //     logic [3:0] a, b;
-//     logic       cin;
-//     modport add (input a, b, cin, output sum, cout);
+//     logic       cin, cout;
+//     modport add (input a, b, cin, output cout);
 //   endinterface
 //
 //   module bcd_alu(bcd_if.add p); ... endmodule
 //
 // Icarus 13 умеет ОБЪЯВЛЯТЬ interface, но НЕ принимает interface/modport
 // в списке портов модуля (синтаксическая ошибка). Поэтому переносимый
-// аналог "пучка сигналов" — struct packed: один порт вместо набора проводов.
-// Имена *_in_t / *_out_t играют роль modport-направлений.
+// аналог "пучка сигналов" — struct packed.
+//
+// BCD-сумматор использует ОДИН тип bcd_with_carry для обоих операндов
+// и для результата: {digit, carry}. У входов carry — это входной перенос,
+// у выхода — выходной. У второго операнда carry не используется и должен
+// быть привязан к 0.
 // ============================================================================
 
 typedef struct packed {
-    logic [3:0] a;      // операнд A (BCD)
-    logic [3:0] b;      // операнд B (BCD)
-    logic       cin;    // перенос в младший разряд
-} bcd_alu_in_t;
-
-typedef struct packed {
-    logic [3:0] sum;    // результат (BCD)
-    logic       cout;   // перенос из старшего разряда
-} bcd_alu_out_t;
+    logic [3:0] digit;  // BCD-цифра
+    logic       carry;  // вход: cin / выход: cout
+} bcd_with_carry;
 
 typedef struct packed {
     logic [3:0] digit;  // BCD-цифра

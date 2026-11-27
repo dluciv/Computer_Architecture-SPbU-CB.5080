@@ -4,9 +4,18 @@ module seg7_enc (
     input  seg7_in_t  p,
     output seg7_out_t q
 );
+
+    /*
+        a
+      f   b
+        g
+      e   c
+        d
+    */
+
     always @* begin
         if (p.blank) begin
-            q.seg = 7'h00;
+            q.seg = 7'b1000000; // g
         end else begin
             case (p.digit)
                 4'd0: q.seg = 7'h3f; // abcdef
@@ -19,7 +28,7 @@ module seg7_enc (
                 4'd7: q.seg = 7'h07; // abc
                 4'd8: q.seg = 7'h7f; // abcdefg
                 4'd9: q.seg = 7'h6f; // abcdfg
-                default: q.seg = 7'h00;
+                default: q.seg = 7'b1000; // d
             endcase
         end
     end
