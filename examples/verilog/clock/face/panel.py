@@ -7,8 +7,8 @@
 # ///
 """Пульт часов: curses + два named pipe
 
-cmd.fifo  ->  vvp (команды T/R/H/M/Q)
-disp.fifo <-  vvp ("S <6 hex-масок сегментов>")
+cmd.fifo  ->  vvp / Vclock (команды T/R/H/M/Q)
+disp.fifo <-  vvp / Vclock ("S <6 hex-масок сегментов>")
 
 curses_portable: stdlib на Unix, пакет windows-curses на Windows.
 """
@@ -48,7 +48,7 @@ def draw(stdscr, masks, auto, period, help_on):
                 pass
 
     stdscr.clear()
-    put(0, 1, "BCD CLOCK  -  Icarus + named pipes")
+    put(0, 1, "BCD CLOCK  -  Icarus / Verilator + named pipes")
 
     digits = [glyph(m) for m in masks]
     for row in range(5):

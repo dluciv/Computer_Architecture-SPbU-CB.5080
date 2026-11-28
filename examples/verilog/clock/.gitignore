@@ -1,9 +1,10 @@
-# Результаты сборки и симуляции Icarus
+# Результаты сборки и симуляции Icarus / Verilator
 *.vvp
 *.vcd
 *.fst
 *.lxt
 *.lxt2
+obj_dir/
 
 # Named pipes, через которые пульт разговаривает с vvp
 *.fifo

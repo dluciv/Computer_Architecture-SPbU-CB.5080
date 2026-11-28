@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Headless-проверка контроллера через те же FIFO, что и пульта"""
+"""Headless-проверка Verilator через общие FIFO."""
 
 import os
 import subprocess
 import sys
 import time
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+COMMON = os.path.dirname(HERE)
+SIM = os.path.join(HERE, "obj_dir", "Vclock")
+CMD = os.path.join(COMMON, "verilator_test_cmd.fifo")
+DISP = os.path.join(COMMON, "verilator_test_disp.fifo")
+SRCS = ["interface.sv", "bcd_alu.sv", "seg7_enc.sv",
+        "clock_core.sv", "tb_clock.sv"]
+
 SEG = {0: 0x3F, 1: 0x06, 2: 0x5B, 3: 0x4F, 4: 0x66,
        5: 0x6D, 6: 0x7D, 7: 0x07, 8: 0x7F, 9: 0x6F}
-
-CMD = "test_cmd.fifo"
-DISP = "test_disp.fifo"
 
 
 def expected(hh, mm, ss):
@@ -19,11 +24,11 @@ def expected(hh, mm, ss):
 
 
 def main():
-    if not os.path.exists("clock.vvp"):
+    if not os.path.exists(SIM):
         subprocess.run(
-            ["iverilog", "-g2012", "-s", "tb_clock", "-o", "clock.vvp",
-             "if_bundles.sv", "bcd_alu.sv", "seg7_enc.sv",
-             "clock_core.sv", "tb_clock.sv"], check=True)
+            ["verilator", "--binary", "--timing", "-Wno-fatal",
+             "-Wno-TIMESCALEMOD", "--top", "tb_clock", "-o", "Vclock"] + SRCS,
+            cwd=HERE, check=True)
 
     for path in (CMD, DISP):
         if os.path.exists(path):
@@ -31,8 +36,8 @@ def main():
         os.mkfifo(path)
 
     sim = subprocess.Popen(
-        ["vvp", "clock.vvp", "+CMD=" + CMD, "+DISP=" + DISP],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        [SIM, "+CMD=" + CMD, "+DISP=" + DISP],
+        cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     cmd_fd = os.open(CMD, os.O_WRONLY)
     disp_fd = os.open(DISP, os.O_RDWR | os.O_NONBLOCK)
@@ -100,7 +105,7 @@ def main():
         send("T")
         wait_frame(0, 0, 0)
 
-        print("selftest: OK (reset / BCD carry / H+ / M+ / 23:59:59 wrap)")
+        print("verilator selftest: OK (reset / carry / H+ / M+ / 23:59:59 wrap)")
     finally:
         send("Q")
         try:
