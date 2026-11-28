@@ -58,7 +58,7 @@ python3 verilator/selftest.py        # то же, но под Verilator
 
 ```bash
 iverilog -g2012 -s tb_clock -o clock.vvp \
-    if_bundles.sv bcd_alu.sv seg7_enc.sv clock_core.sv tb_clock.sv
+    interface.sv bcd_alu.sv seg7_enc.sv clock_core.sv tb_clock.sv
 vvp clock.vvp +CMD=../cmd.fifo +DISP=../disp.fifo
 ```
 
@@ -98,7 +98,7 @@ ASCII-глиф и ставит `:` между HH/MM/SS.
 | ---- | ------- |
 | `face/panel.py` | curses-пульт и клавиатура |
 | `face/run_panel.sh` | терминал 2: `panel.py` в foreground |
-| `icarus/if_bundles.sv` | `typedef struct packed`: пучки вместо interface-портов |
+| `icarus/interface.sv` | `typedef struct packed`: пучки вместо interface-портов |
 | `verilator/interface.sv` | те же пучки как настоящий `interface` + `modport` |
 | `*/bcd_alu.sv` | BCD-сумматор с коррекцией `+6`, тип `bcd_with_carry` |
 | `*/seg7_enc.sv` | дешифратор BCD → 7 сегментов |
@@ -119,9 +119,7 @@ ASCII-глиф и ставит `:` между HH/MM/SS.
 diff -ru --exclude=obj_dir --exclude='clock.vvp' clock/icarus clock/verilator
 ```
 
-Главное отличие — `interface.sv` против `if_bundles.sv`: Icarus 13 умеет
-объявлять `interface`, но не принимает его как порт модуля, поэтому там
-`struct packed`. Verilator 5.054 поддерживает interface-порты и modport
+Verilator 5.054 поддерживает interface-порты и modport
 полностью, поэтому `bcd_if` и `seg7_if` — настоящие интерфейсы, а модули
 подключаются через `bcd_if.add p`, `seg7_if.enc p` и т.п. Для комбинационной
 логики в V-версии используется `always_comb`, для регистров — `always_ff`.

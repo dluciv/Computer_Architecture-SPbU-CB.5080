@@ -11,7 +11,7 @@ COMMON = os.path.dirname(HERE)
 VVP = os.path.join(HERE, "clock.vvp")
 CMD = os.path.join(COMMON, "icarus_test_cmd.fifo")
 DISP = os.path.join(COMMON, "icarus_test_disp.fifo")
-SRCS = ["if_bundles.sv", "bcd_alu.sv", "seg7_enc.sv",
+SRCS = ["interface.sv", "bcd_alu.sv", "seg7_enc.sv",
         "clock_core.sv", "tb_clock.sv"]
 
 SEG = {0: 0x3F, 1: 0x06, 2: 0x5B, 3: 0x4F, 4: 0x66,
