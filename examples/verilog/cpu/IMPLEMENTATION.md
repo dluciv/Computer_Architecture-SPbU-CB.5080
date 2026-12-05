@@ -206,7 +206,6 @@ module mmio (
 | `srl`/`sra`          | `3:0` (`rs`)       | —               | `7:4`  |
 | `lb`/`lbu`           | `3:0` (`rP`)       | —               | `7:4`  |
 | `sb`                 | `3:0` (`rP`, база) | `7:4` (данные)  | —      |
-| `jr`                 | `7:4`              | —               | —      |
 | `jalr`               | `3:0` (`rP`)       | —               | `7:4`  |
 | `lpc`                | —                  | —               | `7:4`  |
 | `slli`/`srli`/`srai` | `7:4`              | —               | `7:4`  |
@@ -263,11 +262,12 @@ PC      <= PC + 2
 `EXEC`:
 
 - `instr = ram_rdata` — инструкция уже доступна;
-- `target = PC_inst + (sext(imm) << 1)` для `j`, `jal`, `beq`, `bne`,
-  `blt`;
+- `target = PC_inst + (off(imm) << 1)` для `j`, `jal`, `beq`, `bne`,
+  `blt`, где `off(x) = sext(x) + (x ≥ 0 ? 1 : 0)`;
 - `lpc rd` → `rd = PC_inst`;
 - `jal`/`jalr` → link `r2`/`rd = PC` (адрес следующей инструкции);
-- `jr`/`jalr` → target из регистра; нечётный target — trap.
+- `jalr` → target из регистра; нечётный target — trap.
+- `jr rP` — псевдо `jalr r0, rP`, отдельной логики не требует.
 
 `WB`:
 
@@ -337,14 +337,13 @@ localparam logic [2:0]
 | `srl/sra` | `reg_we`, `waddr=f1`, ALU shift: `f2 >> 1` |
 | `lb/lbu` | `reg_we`, `waddr=f1`, `mem_re`, `addr=f2`, `WB_BYTE_SEXT/ZEXT` |
 | `sb` | `mem_we`, `be` по `addr[0]` (значение `f2`), `addr=f2`, `wdata=BYTE_LOW/HIGH(f1)` |
-| `jr` | `pc_we`, `pc=f1` |
 | `jalr` | `reg_we`, `waddr=f1`, `WB_PC_NEXT`, `pc_we`, `pc=f2` |
 | `lpc` | `reg_we`, `waddr=f1`, `WB_PC_INST` |
 | `slli/srli/srai` | `reg_we`, `waddr=f1`, ALU shift: `f1` на `f2` |
 | `sltu` | `reg_we`, `waddr=f1`, ALU `sltu`: `f1 < f2` |
 | `ecalli` | `ecall_req`, `ecall_num=instr[7:0]` |
 
-`ret` — псевдо `jalr r0, r2`, отдельной логики не требует.
+`ret` и `jr` — псевдоинструкции (`jalr r0, r2` и `jalr r0, rP`), отдельных строк в декодере не требуют.
 
 ### ALU и расширения
 
@@ -353,7 +352,7 @@ localparam logic [2:0]
 
 - `sext4`, `sext8`, `sext12` — знаковое расширение.
 - `eff = rP + (sext4(imm4) << 1)` для `lw/sw`.
-- `target = PC_inst + (sext(imm) << 1)`.
+- `off(x) = sext(x) + (x ≥ 0 ? 1 : 0)`; `target = PC_inst + (off(imm) << 1)`.
 - `slt` — знаковое, `sltu` — беззнаковое.
 - `add`/`sub` — арифметика по модулю 2^16.
 - `lui` и `lpc` можно не гонять через ALU, а подать прямо в `WB`.
@@ -366,7 +365,7 @@ localparam logic [2:0]
 - `1` — нечётный адрес `lw/sw`;
 - `2` — байтовый доступ к MMIO;
 - `3` — выборка инструкции из MMIO;
-- `4` — нечётный адрес `jr/jalr`;
+- `4` — нечётный адрес `jalr`;
 - `5` — ошибка ECALL.
 
 При trap: `state <= ST_TRAP`, `trap=1`, сохранить `PC_inst` для отладки.
