@@ -99,6 +99,11 @@
 `ecalli` — `imm8:8`, в остальных — регистры. Беззнаковые ветвления
 собираются через `sltu` + `beq`/`bne`.
 
+В регистровых `1111` поле `f1` — первый операнд (обычно приёмник), `f2` —
+второй: `srl/sra rd, rs` → `f1=rd, f2=rs`; `lb/lbu rd, rP`,
+`jalr rd, rP` → `f1=rd, f2=rP`; `sb rs, rP` → `f1=rs, f2=rP`;
+`sltu rd, rs` → `f1=rd, f2=rs`.
+
 ## Псевдоинструкции
 
 | Псевдо              | Разворачивается в                   |
@@ -177,3 +182,11 @@
             addi  r5, -1
             j     loop
     done:   ecalli 0          ; exit(r4)
+
+## Запуск
+
+    sim/run_icarus.sh        # или sim/run_verilator.sh
+    monitor/run_monitor.sh   # в другом терминале
+
+В REPL: `load("prog.hex")`, `reset()`, `run()`. Интерфейс монитора и
+заготовки — в `MONITOR.md`.

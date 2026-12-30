@@ -1,0 +1,6 @@
+cmd.fifo
+evt.fifo
+sim/build/
+obj_dir/
+__pycache__/
+*.vvp
